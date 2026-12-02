@@ -8,6 +8,10 @@ export default defineConfig({
     // В разработке фронт ходит на FastAPI через прокси — без CORS.
     proxy: { '/api': 'http://localhost:8000' },
   },
+  build: {
+    // Основной чанк — React + MUI (~185 КБ gzip); страницы и Recharts вынесены в ленивые чанки.
+    chunkSizeWarningLimit: 650,
+  },
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],

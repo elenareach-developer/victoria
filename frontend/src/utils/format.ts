@@ -68,3 +68,33 @@ export function todayISO(now = new Date()): string {
   const pad = (n: number) => String(n).padStart(2, '0')
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
 }
+
+/** Только время из момента API (UTC) — в локальном времени. */
+export function formatTime(isoDateTime: string): string {
+  return new Date(isoDateTime).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
+}
+
+export function formatGrams(g: number): string {
+  return g >= 1000 ? `${(g / 1000).toLocaleString('ru-RU', { maximumFractionDigits: 2 })} кг` : `${g} г`
+}
+
+/** «через 3 дня» / «сегодня» / «просрочено на 2 дня». */
+export function relativeDays(days: number): string {
+  if (days === 0) return 'сегодня'
+  if (days === 1) return 'завтра'
+  if (days > 0) return `через ${pluralDays(days)}`
+  return `просрочено на ${pluralDays(-days)}`
+}
+
+/** Длинная дата для приветствия: «среда, 2 декабря 2026». */
+export function formatLongDate(isoDate: string): string {
+  const [y, m, d] = isoDate.split('-').map(Number)
+  return new Date(y, m - 1, d).toLocaleDateString('ru-RU', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  })
+}
+
+export const GROWTH_STAGES: BatchStage[] = ['preparing', 'sown', 'germinating', 'growing', 'ready']

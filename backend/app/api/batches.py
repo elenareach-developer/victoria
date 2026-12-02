@@ -6,7 +6,13 @@ from sqlalchemy import select
 from app.api.deps import DB, ClockDep
 from app.core.errors import NotFoundError
 from app.models import Batch, BatchStage, Plant
-from app.schemas.batch import BatchCreate, BatchRead
+from app.schemas.batch import (
+    BatchCreate,
+    BatchRead,
+    BatchUpdate,
+    StageChangeRequest,
+    TimelineItem,
+)
 from app.services import batches as svc
 
 router = APIRouter(prefix="/batches", tags=["batches"])
@@ -63,6 +69,30 @@ def create_batch(payload: BatchCreate, db: DB, clock: ClockDep) -> BatchRead:
     plant = db.get(Plant, payload.plant_id)
     if plant is None:
         raise NotFoundError("Plant", payload.plant_id)
-    batch = svc.create_batch(db, plant=plant, **payload.model_dump(exclude={"plant_id"}))
+    batch = svc.create_batch(
+        db, plant=plant, created_at=clock.now(), **payload.model_dump(exclude={"plant_id"})
+    )
     db.commit()
     return to_read(batch, clock)
+
+
+@router.put("/{batch_id}", response_model=BatchRead)
+def update_batch(batch_id: int, payload: BatchUpdate, db: DB, clock: ClockDep) -> BatchRead:
+    batch = svc.get_batch(db, batch_id)
+    svc.update_batch(db, batch, payload.model_dump(exclude_unset=True), at=clock.now())
+    db.commit()
+    return to_read(batch, clock)
+
+
+@router.patch("/{batch_id}/status", response_model=BatchRead)
+def change_status(batch_id: int, payload: StageChangeRequest, db: DB, clock: ClockDep) -> BatchRead:
+    batch = svc.get_batch(db, batch_id)
+    svc.change_stage(db, batch, payload.stage, at=clock.now(), note=payload.note)
+    db.commit()
+    return to_read(batch, clock)
+
+
+@router.get("/{batch_id}/timeline", response_model=list[TimelineItem])
+def batch_timeline(batch_id: int, db: DB) -> list[TimelineItem]:
+    batch = svc.get_batch(db, batch_id)
+    return [TimelineItem(**asdict(e)) for e in svc.timeline(db, batch)]

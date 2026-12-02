@@ -21,6 +21,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Dashboard
+         * @description Всё для главного экрана одним запросом. Все числа считаются из данных.
+         */
+        get: operations["dashboard_api_v1_dashboard_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/plants": {
         parameters: {
             query?: never;
@@ -85,6 +105,41 @@ export interface paths {
         };
         /** Get Batch */
         get: operations["get_batch_api_v1_batches__batch_id__get"];
+        /** Update Batch */
+        put: operations["update_batch_api_v1_batches__batch_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/batches/{batch_id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change Status */
+        patch: operations["change_status_api_v1_batches__batch_id__status_patch"];
+        trace?: never;
+    };
+    "/api/v1/batches/{batch_id}/timeline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Batch Timeline */
+        get: operations["batch_timeline_api_v1_batches__batch_id__timeline_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -217,6 +272,20 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AttentionItemRead */
+        AttentionItemRead: {
+            /** Kind */
+            kind: string;
+            severity: components["schemas"]["ClimateStatus"];
+            /** Title */
+            title: string;
+            /** Message */
+            message: string;
+            /** Plant Id */
+            plant_id: number | null;
+            /** Batch Id */
+            batch_id: number | null;
+        };
         /** BatchCreate */
         BatchCreate: {
             /** Plant Id */
@@ -302,6 +371,11 @@ export interface components {
             is_active: boolean;
             /** Harvest Due */
             harvest_due: boolean;
+            /**
+             * Allowed Stages
+             * @description Стадии, в которые можно перевести посадку через PATCH /status
+             */
+            allowed_stages: components["schemas"]["BatchStage"][];
         };
         /** BatchShort */
         BatchShort: {
@@ -315,6 +389,24 @@ export interface components {
          * @enum {string}
          */
         BatchStage: "preparing" | "sown" | "germinating" | "growing" | "ready" | "harvested" | "completed";
+        /**
+         * BatchUpdate
+         * @description Частичное редактирование: передаются только изменяемые поля.
+         */
+        BatchUpdate: {
+            /** Sown On */
+            sown_on?: string | null;
+            /** Trays */
+            trays?: number | null;
+            /** Seed Amount G */
+            seed_amount_g?: number | null;
+            /** Tray Size Cm */
+            tray_size_cm?: string | null;
+            /** Planned Harvest On */
+            planned_harvest_on?: string | null;
+            /** Notes */
+            notes?: string | null;
+        };
         /** ClimateHistory */
         ClimateHistory: {
             /** Sensor Id */
@@ -368,6 +460,47 @@ export interface components {
             /** Temperature C */
             temperature_c: number;
             status: components["schemas"]["ClimateStatus"];
+        };
+        /** DashboardCards */
+        DashboardCards: {
+            /** Plants Count */
+            plants_count: number;
+            /** Active Batches */
+            active_batches: number;
+            /** Temperature C */
+            temperature_c: number | null;
+            climate_status: components["schemas"]["ClimateStatus"] | null;
+            /** Expected Yield G */
+            expected_yield_g: number;
+            /** Revenue Cents */
+            revenue_cents: number | null;
+        };
+        /** DashboardRead */
+        DashboardRead: {
+            /** Greenhouse Name */
+            greenhouse_name: string;
+            /** Owner Name */
+            owner_name: string;
+            /**
+             * Now
+             * Format: date-time
+             */
+            now: string;
+            /**
+             * Today
+             * Format: date
+             */
+            today: string;
+            cards: components["schemas"]["DashboardCards"];
+            climate: components["schemas"]["ClimateStatusRead"] | null;
+            /** Temperature 24H */
+            temperature_24h: components["schemas"]["ReadingRead"][];
+            /** Attention */
+            attention: components["schemas"]["AttentionItemRead"][];
+            /** Upcoming Harvests */
+            upcoming_harvests: components["schemas"]["UpcomingHarvest"][];
+            /** Recent Journal */
+            recent_journal: components["schemas"]["JournalRead"][];
         };
         /**
          * EntryType
@@ -582,6 +715,8 @@ export interface components {
             name: string;
             /** Variety */
             variety: string;
+            /** Code Prefix */
+            code_prefix: string;
         };
         /** PlantUpdate */
         PlantUpdate: {
@@ -677,6 +812,15 @@ export interface components {
          * @enum {string}
          */
         SensorSourceType: "dummy" | "esp32";
+        /** StageChangeRequest */
+        StageChangeRequest: {
+            stage: components["schemas"]["BatchStage"];
+            /**
+             * Note
+             * @default
+             */
+            note?: string;
+        };
         /** ThresholdsRead */
         ThresholdsRead: {
             /** Min C */
@@ -689,6 +833,51 @@ export interface components {
             critical_low_c: number;
             /** Critical High C */
             critical_high_c: number;
+        };
+        /** TimelineItem */
+        TimelineItem: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "created" | "stage_change" | "journal";
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Title */
+            title: string;
+            /** Text */
+            text: string;
+            from_stage: components["schemas"]["BatchStage"] | null;
+            to_stage: components["schemas"]["BatchStage"] | null;
+            /** Journal Id */
+            journal_id: number | null;
+            entry_type: components["schemas"]["EntryType"] | null;
+            /** Temperature C */
+            temperature_c: number | null;
+        };
+        /** UpcomingHarvest */
+        UpcomingHarvest: {
+            /** Batch Id */
+            batch_id: number;
+            /** Code */
+            code: string;
+            /** Plant Name */
+            plant_name: string;
+            stage: components["schemas"]["BatchStage"];
+            /**
+             * Planned Harvest On
+             * Format: date
+             */
+            planned_harvest_on: string;
+            /** Days To Harvest */
+            days_to_harvest: number;
+            /** Expected Yield G */
+            expected_yield_g: number;
+            /** Progress */
+            progress: number;
         };
     };
     responses: never;
@@ -717,6 +906,53 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    dashboard_api_v1_dashboard_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DashboardRead"];
                 };
             };
             /** @description Not Found */
@@ -1116,6 +1352,161 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BatchRead"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    update_batch_api_v1_batches__batch_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                batch_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BatchUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BatchRead"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    change_status_api_v1_batches__batch_id__status_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                batch_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StageChangeRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BatchRead"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    batch_timeline_api_v1_batches__batch_id__timeline_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                batch_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimelineItem"][];
                 };
             };
             /** @description Not Found */

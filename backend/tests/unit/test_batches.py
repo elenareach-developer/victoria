@@ -1,4 +1,4 @@
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 
 from sqlalchemy.orm import Session
 
@@ -6,6 +6,7 @@ from app.models import Batch, BatchStage, Plant
 from app.services.batches import active_plants, compute_metrics, create_batch, next_code
 
 TODAY = date(2026, 12, 2)
+NOW = datetime(2026, 12, 2, 20, tzinfo=UTC)
 
 
 def _radish() -> Plant:
@@ -56,7 +57,7 @@ def test_future_sowing_has_zero_age() -> None:
 def test_create_batch_defaults_and_codes(seeded_db: Session) -> None:
     radish = seeded_db.query(Plant).filter_by(code_prefix="RAD").one()
     assert next_code(seeded_db, "RAD") == "RAD-003"
-    b = create_batch(seeded_db, plant=radish, sown_on=TODAY, trays=2)
+    b = create_batch(seeded_db, plant=radish, sown_on=TODAY, trays=2, created_at=NOW)
     assert b.code == "RAD-003"
     assert b.planned_harvest_on == TODAY + timedelta(days=8)
     assert b.seed_amount_g == 50

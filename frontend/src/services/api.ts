@@ -3,6 +3,10 @@ import type {
   ApiError,
   Batch,
   BatchCreate,
+  BatchUpdate,
+  Dashboard,
+  StageChangeRequest,
+  TimelineItem,
   ClimateStatusRead,
   CurrentClimate,
   JournalCreate,
@@ -30,12 +34,21 @@ export function errorMessage(err: unknown): string {
 }
 
 export const api = {
-  plants: () => http.get<Plant[]>('/plants').then((r) => r.data),
+  dashboard: () => http.get<Dashboard>('/dashboard').then((r) => r.data),
 
-  batches: (params?: { active?: boolean }) =>
+  plants: () => http.get<Plant[]>('/plants').then((r) => r.data),
+  plant: (id: number) => http.get<Plant>(`/plants/${id}`).then((r) => r.data),
+
+  batches: (params?: { active?: boolean; plant_id?: number }) =>
     http.get<Batch[]>('/batches', { params }).then((r) => r.data),
   batch: (id: number) => http.get<Batch>(`/batches/${id}`).then((r) => r.data),
   createBatch: (body: BatchCreate) => http.post<Batch>('/batches', body).then((r) => r.data),
+  updateBatch: (id: number, body: BatchUpdate) =>
+    http.put<Batch>(`/batches/${id}`, body).then((r) => r.data),
+  changeStage: (id: number, body: StageChangeRequest) =>
+    http.patch<Batch>(`/batches/${id}/status`, body).then((r) => r.data),
+  batchTimeline: (id: number) =>
+    http.get<TimelineItem[]>(`/batches/${id}/timeline`).then((r) => r.data),
 
   climateCurrent: () => http.get<CurrentClimate>('/climate/current').then((r) => r.data),
   climateStatus: () => http.get<ClimateStatusRead>('/climate/status').then((r) => r.data),

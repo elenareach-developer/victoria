@@ -1,18 +1,26 @@
 import random
-from datetime import datetime, time, timedelta
+from datetime import date, datetime, time, timedelta
 
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.core.clock import Clock
-from app.models import Batch, Observation, Plant, Sensor, SensorReading
+from app.models import (
+    Batch,
+    BatchStage,
+    BatchStageChange,
+    Observation,
+    Plant,
+    Sensor,
+    SensorReading,
+)
 from app.seed import data
-from app.services.batches import create_batch
+from app.services.batches import change_stage, create_batch
 from app.services.sensors import floor_to_interval
 from app.simulator.dummy import DummyTemperatureSource
 
 # Порядок важен: сначала зависимые таблицы.
-TABLES = (Observation, SensorReading, Sensor, Batch, Plant)
+TABLES = (Observation, BatchStageChange, SensorReading, Sensor, Batch, Plant)
 
 
 def reset(db: Session) -> None:
@@ -34,13 +42,7 @@ def seed(db: Session, clock: Clock) -> None:
 
     batches: dict[str, Batch] = {}
     for code, prefix, days_ago, stage in data.BATCHES:
-        batches[code] = create_batch(
-            db,
-            plant=plants[prefix],
-            code=code,
-            sown_on=today - timedelta(days=days_ago),
-            stage=stage,
-        )
+        batches[code] = _seed_batch(db, clock, plants[prefix], code, days_ago, BatchStage(stage))
 
     sensor = Sensor(**data.SENSOR)
     db.add(sensor)
@@ -68,6 +70,33 @@ def seed(db: Session, clock: Clock) -> None:
             )
         )
     db.commit()
+
+
+# Путь стадий демо-посадки: (стадия, день от посева). None — в день плановой даты сбора.
+_STAGE_PATH = (
+    (BatchStage.GERMINATING, 1),
+    (BatchStage.GROWING, 3),
+    (BatchStage.READY, None),
+    (BatchStage.HARVESTED, None),
+)
+
+
+def _seed_batch(
+    db: Session, clock: Clock, plant: Plant, code: str, days_ago: int, target: BatchStage
+) -> Batch:
+    """Создаёт посадку и правдоподобную историю стадий до целевой."""
+    sown_on = clock.today() - timedelta(days=days_ago)
+
+    def at(day: date, hour: int) -> datetime:
+        return min(datetime.combine(day, time(hour), clock.tz), clock.now())
+
+    batch = create_batch(db, plant=plant, code=code, sown_on=sown_on, created_at=at(sown_on, 9))
+    for stage, offset in _STAGE_PATH:
+        day = sown_on + timedelta(days=offset) if offset is not None else batch.planned_harvest_on
+        change_stage(db, batch, stage, at=at(day, 8 if offset is not None else 10), force=True)
+        if stage == target:
+            break
+    return batch
 
 
 def _reading_near(readings: list[SensorReading], at: datetime) -> float | None:

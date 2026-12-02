@@ -1,9 +1,9 @@
 from datetime import date, datetime
-from typing import Self
+from typing import Literal, Self
 
 from pydantic import BaseModel, Field, model_validator
 
-from app.models import BatchStage
+from app.models import BatchStage, EntryType
 from app.schemas.common import ORMModel
 
 
@@ -32,6 +32,7 @@ class PlantShort(ORMModel):
     id: int
     name: str
     variety: str
+    code_prefix: str
 
 
 class BatchRead(ORMModel):
@@ -54,3 +55,34 @@ class BatchRead(ORMModel):
     expected_yield_g: int
     is_active: bool
     harvest_due: bool
+    allowed_stages: list[BatchStage] = Field(
+        description="Стадии, в которые можно перевести посадку через PATCH /status"
+    )
+
+
+class BatchUpdate(BaseModel):
+    """Частичное редактирование: передаются только изменяемые поля."""
+
+    sown_on: date | None = None
+    trays: int | None = Field(default=None, ge=1, le=100)
+    seed_amount_g: int | None = Field(default=None, ge=0)
+    tray_size_cm: str | None = Field(default=None, max_length=20)
+    planned_harvest_on: date | None = None
+    notes: str | None = None
+
+
+class StageChangeRequest(BaseModel):
+    stage: BatchStage
+    note: str = Field(default="", max_length=500)
+
+
+class TimelineItem(BaseModel):
+    kind: Literal["created", "stage_change", "journal"]
+    at: datetime
+    title: str
+    text: str
+    from_stage: BatchStage | None
+    to_stage: BatchStage | None
+    journal_id: int | None
+    entry_type: EntryType | None
+    temperature_c: float | None

@@ -59,6 +59,58 @@
         }
       }
     },
+    "/api/v1/dashboard": {
+      "get": {
+        "tags": [
+          "system"
+        ],
+        "summary": "Dashboard",
+        "description": "Всё для главного экрана одним запросом. Все числа считаются из данных.",
+        "operationId": "dashboard_api_v1_dashboard_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardRead"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/plants": {
       "get": {
         "tags": [
@@ -549,6 +601,214 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/BatchRead"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "batches"
+        ],
+        "summary": "Update Batch",
+        "operationId": "update_batch_api_v1_batches__batch_id__put",
+        "parameters": [
+          {
+            "name": "batch_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Batch Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BatchUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchRead"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      }
+    },
+    "/api/v1/batches/{batch_id}/status": {
+      "patch": {
+        "tags": [
+          "batches"
+        ],
+        "summary": "Change Status",
+        "operationId": "change_status_api_v1_batches__batch_id__status_patch",
+        "parameters": [
+          {
+            "name": "batch_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Batch Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StageChangeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchRead"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      }
+    },
+    "/api/v1/batches/{batch_id}/timeline": {
+      "get": {
+        "tags": [
+          "batches"
+        ],
+        "summary": "Batch Timeline",
+        "operationId": "batch_timeline_api_v1_batches__batch_id__timeline_get",
+        "parameters": [
+          {
+            "name": "batch_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Batch Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TimelineItem"
+                  },
+                  "title": "Response Batch Timeline Api V1 Batches  Batch Id  Timeline Get"
                 }
               }
             }
@@ -1227,6 +1487,57 @@
   },
   "components": {
     "schemas": {
+      "AttentionItemRead": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/ClimateStatus"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "plant_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plant Id"
+          },
+          "batch_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Batch Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "severity",
+          "title",
+          "message",
+          "plant_id",
+          "batch_id"
+        ],
+        "title": "AttentionItemRead"
+      },
       "BatchCreate": {
         "properties": {
           "plant_id": {
@@ -1369,6 +1680,14 @@
           "harvest_due": {
             "type": "boolean",
             "title": "Harvest Due"
+          },
+          "allowed_stages": {
+            "items": {
+              "$ref": "#/components/schemas/BatchStage"
+            },
+            "type": "array",
+            "title": "Allowed Stages",
+            "description": "Стадии, в которые можно перевести посадку через PATCH /status"
           }
         },
         "type": "object",
@@ -1390,7 +1709,8 @@
           "progress",
           "expected_yield_g",
           "is_active",
-          "harvest_due"
+          "harvest_due",
+          "allowed_stages"
         ],
         "title": "BatchRead"
       },
@@ -1424,6 +1744,85 @@
           "completed"
         ],
         "title": "BatchStage"
+      },
+      "BatchUpdate": {
+        "properties": {
+          "sown_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sown On"
+          },
+          "trays": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 100.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trays"
+          },
+          "seed_amount_g": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seed Amount G"
+          },
+          "tray_size_cm": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 20
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tray Size Cm"
+          },
+          "planned_harvest_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planned Harvest On"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          }
+        },
+        "type": "object",
+        "title": "BatchUpdate",
+        "description": "Частичное редактирование: передаются только изменяемые поля."
       },
       "ClimateHistory": {
         "properties": {
@@ -1581,6 +1980,141 @@
           "status"
         ],
         "title": "CurrentClimate"
+      },
+      "DashboardCards": {
+        "properties": {
+          "plants_count": {
+            "type": "integer",
+            "title": "Plants Count"
+          },
+          "active_batches": {
+            "type": "integer",
+            "title": "Active Batches"
+          },
+          "temperature_c": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Temperature C"
+          },
+          "climate_status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ClimateStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "expected_yield_g": {
+            "type": "integer",
+            "title": "Expected Yield G"
+          },
+          "revenue_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revenue Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "plants_count",
+          "active_batches",
+          "temperature_c",
+          "climate_status",
+          "expected_yield_g",
+          "revenue_cents"
+        ],
+        "title": "DashboardCards"
+      },
+      "DashboardRead": {
+        "properties": {
+          "greenhouse_name": {
+            "type": "string",
+            "title": "Greenhouse Name"
+          },
+          "owner_name": {
+            "type": "string",
+            "title": "Owner Name"
+          },
+          "now": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Now"
+          },
+          "today": {
+            "type": "string",
+            "format": "date",
+            "title": "Today"
+          },
+          "cards": {
+            "$ref": "#/components/schemas/DashboardCards"
+          },
+          "climate": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ClimateStatusRead"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "temperature_24h": {
+            "items": {
+              "$ref": "#/components/schemas/ReadingRead"
+            },
+            "type": "array",
+            "title": "Temperature 24H"
+          },
+          "attention": {
+            "items": {
+              "$ref": "#/components/schemas/AttentionItemRead"
+            },
+            "type": "array",
+            "title": "Attention"
+          },
+          "upcoming_harvests": {
+            "items": {
+              "$ref": "#/components/schemas/UpcomingHarvest"
+            },
+            "type": "array",
+            "title": "Upcoming Harvests"
+          },
+          "recent_journal": {
+            "items": {
+              "$ref": "#/components/schemas/JournalRead"
+            },
+            "type": "array",
+            "title": "Recent Journal"
+          }
+        },
+        "type": "object",
+        "required": [
+          "greenhouse_name",
+          "owner_name",
+          "now",
+          "today",
+          "cards",
+          "climate",
+          "temperature_24h",
+          "attention",
+          "upcoming_harvests",
+          "recent_journal"
+        ],
+        "title": "DashboardRead"
       },
       "EntryType": {
         "type": "string",
@@ -2116,13 +2650,18 @@
           "variety": {
             "type": "string",
             "title": "Variety"
+          },
+          "code_prefix": {
+            "type": "string",
+            "title": "Code Prefix"
           }
         },
         "type": "object",
         "required": [
           "id",
           "name",
-          "variety"
+          "variety",
+          "code_prefix"
         ],
         "title": "PlantShort"
       },
@@ -2347,6 +2886,24 @@
         ],
         "title": "SensorSourceType"
       },
+      "StageChangeRequest": {
+        "properties": {
+          "stage": {
+            "$ref": "#/components/schemas/BatchStage"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Note",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "stage"
+        ],
+        "title": "StageChangeRequest"
+      },
       "ThresholdsRead": {
         "properties": {
           "min_c": {
@@ -2379,6 +2936,145 @@
           "critical_high_c"
         ],
         "title": "ThresholdsRead"
+      },
+      "TimelineItem": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "created",
+              "stage_change",
+              "journal"
+            ],
+            "title": "Kind"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "At"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "from_stage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BatchStage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "to_stage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BatchStage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "journal_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Journal Id"
+          },
+          "entry_type": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntryType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "temperature_c": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Temperature C"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "at",
+          "title",
+          "text",
+          "from_stage",
+          "to_stage",
+          "journal_id",
+          "entry_type",
+          "temperature_c"
+        ],
+        "title": "TimelineItem"
+      },
+      "UpcomingHarvest": {
+        "properties": {
+          "batch_id": {
+            "type": "integer",
+            "title": "Batch Id"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "plant_name": {
+            "type": "string",
+            "title": "Plant Name"
+          },
+          "stage": {
+            "$ref": "#/components/schemas/BatchStage"
+          },
+          "planned_harvest_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Planned Harvest On"
+          },
+          "days_to_harvest": {
+            "type": "integer",
+            "title": "Days To Harvest"
+          },
+          "expected_yield_g": {
+            "type": "integer",
+            "title": "Expected Yield G"
+          },
+          "progress": {
+            "type": "number",
+            "title": "Progress"
+          }
+        },
+        "type": "object",
+        "required": [
+          "batch_id",
+          "code",
+          "plant_name",
+          "stage",
+          "planned_harvest_on",
+          "days_to_harvest",
+          "expected_yield_g",
+          "progress"
+        ],
+        "title": "UpcomingHarvest"
       }
     }
   }

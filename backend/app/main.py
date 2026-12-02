@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import batches, climate, health, journal, plants
+from app.api import batches, climate, dashboard, health, journal, plants
 from app.core.config import get_settings
 from app.core.errors import register_error_handlers
 from app.schemas.common import ErrorResponse
@@ -27,7 +27,7 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
     register_error_handlers(app)
-    for module in (health, plants, batches, climate, journal):
+    for module in (health, dashboard, plants, batches, climate, journal):
         app.include_router(module.router, prefix=API_PREFIX)
     return app
 
