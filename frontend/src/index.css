@@ -1,0 +1,41 @@
+/* Минимальные стили Спринта 1. Викторианская тема MUI — Спринт 2. */
+:root {
+  font-family: Georgia, 'Times New Roman', serif;
+  color: #2b2b2b;
+  background: #f5efe0;
+  line-height: 1.5;
+}
+body { margin: 0; }
+a { color: #2f4f3a; }
+.header { display: flex; align-items: baseline; gap: 1rem; padding: 0.75rem 1.5rem; border-bottom: 1px solid #b08d57; }
+.header a { text-decoration: none; }
+.header h1 { margin: 0; font-size: 1.4rem; }
+main { padding: 1.5rem; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 1.5rem; align-items: start; }
+@media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+.side { display: grid; gap: 1.5rem; }
+.wide { display: grid; gap: 1.5rem; }
+.panel { background: #fffdf7; border: 1px solid #d8c9a3; padding: 1rem 1.25rem; }
+.panel h2 { margin-top: 0; font-size: 1.1rem; }
+.form { display: grid; gap: 0.75rem; }
+.form label { display: grid; gap: 0.25rem; }
+input, select, textarea, button { font: inherit; padding: 0.35rem 0.5rem; }
+button { cursor: pointer; background: #2f4f3a; color: #fff; border: 0; }
+button:disabled { opacity: 0.5; cursor: default; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: 0.4rem 0.6rem; border-bottom: 1px solid #eee3c8; }
+tr.inactive { color: #8a8a8a; }
+.temperature { font-size: 2rem; margin: 0; }
+.muted { color: #6f6a5c; }
+.hint { color: #8a5a00; }
+.error { color: #7a2e2e; }
+.badge { padding: 0.1rem 0.5rem; border-radius: 0.25rem; font-size: 0.9rem; }
+.badge-normal { background: #dcebdc; color: #2f4f3a; }
+.badge-warning { background: #f6e3b4; color: #7a5200; }
+.badge-critical { background: #f0c9c9; color: #7a2e2e; }
+.facts { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1rem; }
+.facts dt { color: #6f6a5c; }
+.facts dd { margin: 0; }
+progress { width: 100%; }
+.journal { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.75rem; }
+.journal p { margin: 0.25rem 0 0; }
